@@ -101,3 +101,7 @@ docs/                                   # 离线 HTML 报告与明确示意图
 ```
 
 更新与未完成事项见 [CHANGELOG](CHANGELOG.md)，归属和依赖边界见 [NOTICE](NOTICE.md)。原始真实业务资料、配置与日志不公开，本仓库也不构成可删除真实项目的依据。
+
+## 交互演示 · 缺一份调研会怎样
+
+读取本次合成 CLI 记录。切换材料观察两次预检；不会改写交接文件。 通过 examples/build_preview.py 生成页面。

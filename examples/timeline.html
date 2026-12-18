@@ -1,0 +1,62 @@
+<style>#lab{--ink:#114950;--paper:#d7f5ed;box-sizing:border-box;background:white;color:#192b3d;line-height:1.65;font:16px/1.65 system-ui,sans-serif;scroll-margin:16px}
+#lab *{box-sizing:border-box;overflow-wrap:anywhere}
+#lab .sheet{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);border:1px solid var(--ink)}
+#lab .cover{padding:clamp(22px,4vw,54px);background:var(--paper)}
+#lab .body{padding:clamp(22px,4vw,54px)}
+#lab h2{font:bold clamp(25px,3vw,42px)/1.24 system-ui;color:var(--ink);margin:20px 0;letter-spacing:-.03em}
+#lab h3{margin:0 0 18px;font-size:22px;color:#192b3d}
+#lab p,#lab label,#lab summary{color:#213b48;margin:12px 0;font-size:16px}
+#lab .serial{font:700 13px monospace;color:var(--ink);letter-spacing:.12em}
+#lab button,#lab input,#lab select{display:inline-block;max-width:100%;width:auto;padding:10px 15px;min-height:44px;margin:4px 5px 4px 0;border:1px solid var(--ink);background:white;color:var(--ink);font:600 15px/1.5 system-ui;border-radius:4px;cursor:pointer}
+#lab label{display:block}
+#lab button:hover,#lab button[aria-pressed=true],#lab button.go{background:var(--ink);color:white}
+#lab :focus-visible{outline:3px solid #2364c4;outline-offset:3px}
+#lab button:active{transform:scale(.98)}
+#lab .result{padding:18px 20px;background:var(--paper);border-left:4px solid var(--ink);margin-top:22px;color:var(--ink)}
+#lab details{background:white;color:#192b3d;padding:0;border:none;border-top:1px solid #bcc6ca;margin:20px 0}
+#lab summary{cursor:pointer;font-weight:bold}
+#lab [hidden]{display:none}
+#lab meter{width:100%;height:18px}
+@media(max-width:740px){#lab .sheet{grid-template-columns:minmax(0,1fr)}}
+</style><section id="lab" aria-label="缺一份调研会怎样"><div class="sheet">
+<div class="cover"><div class="serial">FIELD STUDY / 105</div><h2>缺一份调研会怎样</h2><p>读取本次合成 CLI 记录。切换材料观察两次预检；不会改写交接文件。</p><div id="fixture"><button>缺少调研</button><button>补齐调研</button></div><p id="receipt"></p></div>
+<div class="body"><h3>阶段 1 · 从预检到交接</h3><div class="result" id="feedback" role="status">正在读取记录</div><ol id="trail"></ol><button id="jump">定位原始输出</button></div></div></section><script>document.addEventListener('DOMContentLoaded', () => {
+  const root = document.querySelector('#lab')
+  const el = id => root.querySelector('#' + id)
+  const say = text => { el('feedback').textContent = text }
+  function choose(id, callback) {
+    const buttons = [...el(id).querySelectorAll('button')]
+    buttons.forEach((b,i) => b.onclick = () => {
+      buttons.forEach(item => item.setAttribute('aria-pressed', String(b === item)))
+      callback(i)
+    })
+  }
+  const records = [...document.querySelectorAll('main > details')]
+  const labels = ['missing stage-1 research','stage-1 preflight after','record fictional stage 1','handoff for recorded stages']
+  function show(i) {
+    const match = k => records.find(r => r.querySelector('summary').textContent.startsWith(labels[k]))
+    const row = match(i)
+    if (!row) { say('找不到对应记录，请展开下方实际输出核查。'); el('jump').hidden = true; return }
+    el('jump').hidden = false
+    el('receipt').textContent = row.querySelector('summary').textContent
+    const passed = k => match(k)?.querySelector('summary').textContent.endsWith('exit 0')
+    const ok = passed(i)
+    say(ok ? '预检通过。仍需人工核对调研内容并单独记录证据。' : '预检被阻塞。先补齐阶段调研，再重跑预检。')
+    el('trail').replaceChildren()
+    let ready = true
+    for (const [k,title] of [[i,'阶段预检'],[2,'人工记录（合成）'],[3,'阶段 0 与 1 交接']]) {
+      const item = document.createElement('li')
+      item.textContent = title + ' · ' + (!ready ? '等待前序' : passed(k) ? '退出码 0' : '未通过或缺记录')
+      ready = ready && passed(k)
+      el('trail').append(item)
+    }
+    el('jump').onclick = () => {
+      row.open = true
+      row.querySelector('summary').focus()
+      row.scrollIntoView({block:'start'})
+    }
+  }
+  choose('fixture',show)
+  el('fixture').firstElementChild.click()
+})
+</script>
